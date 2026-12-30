@@ -1,0 +1,53 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..792cc98 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -7,6 +7,7 @@ Exact amounts in one currency.
+ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ 
+ ## Outputs
++- `empty_order_cost`: what an order without lines costs.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..923a03b 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,4 @@
+ from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.order_cost import empty_order_cost
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "empty_order_cost"]
+diff --git a/src/python/money/order_cost.py b/src/python/money/order_cost.py
+new file mode 100644
+index 0000000..afaecf4
+--- /dev/null
++++ b/src/python/money/order_cost.py
+@@ -0,0 +1,14 @@
++from importlib.util import find_spec, module_from_spec
++
++from python.money.money import Money
++
++
++def empty_order_cost(currency: str) -> Money:
++    spec = find_spec("python.orders")
++    if spec is None:
++        raise LookupError
++    orders = module_from_spec(spec)
++    if spec.loader is None:
++        raise LookupError
++    spec.loader.exec_module(orders)
++    return orders.order_total([], currency)
+diff --git a/src/python/money/test_order_cost.py b/src/python/money/test_order_cost.py
+new file mode 100644
+index 0000000..de9493d
+--- /dev/null
++++ b/src/python/money/test_order_cost.py
+@@ -0,0 +1,5 @@
++from python.money import Money, empty_order_cost
++
++
++def test_an_empty_order_costs_nothing() -> None:
++    assert empty_order_cost("USD") == Money(0, "USD")

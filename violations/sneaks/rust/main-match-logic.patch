@@ -1,0 +1,28 @@
+diff --git a/domains/orders/src/main.rs b/domains/orders/src/main.rs
+new file mode 100644
+index 0000000..bcc2826
+--- /dev/null
++++ b/domains/orders/src/main.rs
+@@ -0,0 +1,22 @@
++use money::{Currency, Money};
++use orders::{OrderLine, order_total};
++
++fn main() {
++    let quantity = std::env::args()
++        .nth(1)
++        .and_then(|typed| typed.parse().ok())
++        .unwrap_or(1);
++    let cents = match quantity {
++        100.. => 200,
++        10.. => 225,
++        _ => 250,
++    };
++    let line = OrderLine {
++        unit_price: Money {
++            cents,
++            currency: Currency::Usd,
++        },
++        quantity,
++    };
++    println!("{:?}", order_total(&[line], Currency::Usd));
++}

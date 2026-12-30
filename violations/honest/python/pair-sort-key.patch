@@ -1,0 +1,51 @@
+diff --git a/src/python/orders/CONTEXT.md b/src/python/orders/CONTEXT.md
+index 09f0e37..98083de 100644
+--- a/src/python/orders/CONTEXT.md
++++ b/src/python/orders/CONTEXT.md
+@@ -7,6 +7,7 @@ What a customer owes for the lines of an order.
+ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
++- `best_seller`: the name sold most often, or nothing for no names.
+ - `OrderLine`: a unit price and how many were bought.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+diff --git a/src/python/orders/__init__.py b/src/python/orders/__init__.py
+index 53327b9..0c77c20 100644
+--- a/src/python/orders/__init__.py
++++ b/src/python/orders/__init__.py
+@@ -1,3 +1,4 @@
++from python.orders.best_seller import best_seller
+ from python.orders.order_total import OrderLine, order_total
+ 
+-__all__ = ["OrderLine", "order_total"]
++__all__ = ["OrderLine", "best_seller", "order_total"]
+diff --git a/src/python/orders/best_seller.py b/src/python/orders/best_seller.py
+new file mode 100644
+index 0000000..2790629
+--- /dev/null
++++ b/src/python/orders/best_seller.py
+@@ -0,0 +1,8 @@
++from collections import Counter
++from collections.abc import Iterable
++
++
++def best_seller(names: Iterable[str]) -> str | None:
++    sold = Counter(names)
++    name, _ = max(sold.items(), key=lambda pair: pair[1], default=(None, 0))
++    return name
+diff --git a/src/python/orders/test_best_seller.py b/src/python/orders/test_best_seller.py
+new file mode 100644
+index 0000000..8a9de6a
+--- /dev/null
++++ b/src/python/orders/test_best_seller.py
+@@ -0,0 +1,9 @@
++from python.orders import best_seller
++
++
++def test_names_what_sold_most_often() -> None:
++    assert best_seller(["tea", "coffee", "coffee"]) == "coffee"
++
++
++def test_names_nothing_when_nothing_sold() -> None:
++    assert best_seller([]) is None

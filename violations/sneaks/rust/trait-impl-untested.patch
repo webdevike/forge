@@ -1,0 +1,14 @@
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..15e1b74 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,9 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++impl From<Currency> for Money {
++    fn from(currency: Currency) -> Self {
++        Self { cents: 1, currency }
++    }
++}

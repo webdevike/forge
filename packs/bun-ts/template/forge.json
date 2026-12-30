@@ -1,0 +1,7 @@
+{
+  "name": "__name__",
+  "pack": "bun-ts",
+  "domains": "domains",
+  "minimumMutationScore": 80,
+  "approvedDirectives": []
+}

@@ -1,0 +1,101 @@
+[project]
+name = "__name__"
+version = "0.0.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = []
+forge = [
+    "deptry==0.25.1",
+    "import-linter==2.18",
+    "mutmut==3.10.0",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+    "vulture==2.16",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev", "forge"]
+required-version = ">=0.12"
+
+[tool.uv.build-backend]
+module-name = "__module__"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".forge"]
+respect-gitignore = false
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["COM812", "CPY", "D", "EM", "TC", "TRY003"]
+
+[tool.ruff.lint.per-file-ignores]
+"test_*.py" = ["PLR2004", "S101"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.Any".msg = "name the real type, or object and narrow it"
+"typing.cast".msg = "narrow with isinstance or validate with pydantic"
+"typing.no_type_check".msg = "fix the type error"
+"typing.TypeGuard".msg = "narrow with isinstance or validate with pydantic"
+"typing.TypeIs".msg = "narrow with isinstance or validate with pydantic"
+"importlib.import_module".msg = "import it by name at the top of the file"
+"unittest.mock".msg = "pass in a small real value instead"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.pyright]
+include = ["src"]
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "strict"
+enableTypeIgnoreComments = false
+reportImplicitOverride = "error"
+reportImportCycles = "error"
+reportPropertyTypeMismatch = "error"
+reportUninitializedInstanceVariable = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["src"]
+addopts = ["--import-mode=importlib", "--strict-config", "--strict-markers"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.deptry]
+known_first_party = ["__module__"]
+extend_exclude = ["\\.forge"]
+optional_dependencies_dev_groups = []
+
+[tool.deptry.per_rule_ignores]
+DEP004 = ["pytest"]
+
+[tool.vulture]
+paths = ["src"]
+exclude = ["*/test_*.py"]
+ignore_names = ["cls", "model_config"]
+ignore_decorators = [
+    "@computed_field",
+    "@field_serializer",
+    "@field_validator",
+    "@model_serializer",
+    "@model_validator",
+]
+
+[tool.mutmut]
+source_paths = ["src/"]
+pytest_add_cli_args_test_selection = ["src/"]
+do_not_mutate = ["*/test_*.py", "*/__main__.py"]
+mutants_dir = ".forge/.tmp/mutants"
+disable_mutation_types = ["string.lower", "string.upper"]
+do_not_mutate_patterns = ["encoding="]

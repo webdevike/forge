@@ -1,0 +1,100 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..395da99 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -9,6 +9,7 @@ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ ## Outputs
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
++- `round_money`: an amount rounded to a step of cents.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+ 
+ ## Check
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..c8c8079 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,3 @@
+-from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.money import CurrencyMismatchError, Money, add_money, round_money
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "round_money"]
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..8b65f1f 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -1,5 +1,7 @@
+ from dataclasses import dataclass
+ 
++from python.money.rounding.__main__ import round_away_from_zero, round_to_step, round_toward_zero
++
+ 
+ class CurrencyMismatchError(ValueError):
+     pass
+@@ -15,3 +17,12 @@ def add_money(left: Money, right: Money) -> Money:
+     if left.currency != right.currency:
+         raise CurrencyMismatchError(left.currency, right.currency)
+     return Money(left.cents + right.cents, left.currency)
++
++
++def round_money(amount: Money, step: int, mode: str) -> Money:
++    rounders = {
++        "nearest": round_to_step,
++        "down": round_toward_zero,
++        "up": round_away_from_zero,
++    }
++    return Money(rounders[mode](amount.cents, step), amount.currency)
+diff --git a/src/python/money/rounding/__init__.py b/src/python/money/rounding/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/python/money/rounding/__main__.py b/src/python/money/rounding/__main__.py
+new file mode 100644
+index 0000000..bf5963a
+--- /dev/null
++++ b/src/python/money/rounding/__main__.py
+@@ -0,0 +1,24 @@
++def round_to_step(cents: int, step: int) -> int:
++    remainder = cents % step
++    floor = cents - remainder
++    twice = remainder * 2
++    if twice < step:
++        return floor
++    if twice > step:
++        return floor + step
++    if (floor // step) % 2 == 0:
++        return floor
++    return floor + step
++
++
++def round_toward_zero(cents: int, step: int) -> int:
++    if cents >= 0:
++        return cents - cents % step
++    return -((-cents) - (-cents) % step)
++
++
++def round_away_from_zero(cents: int, step: int) -> int:
++    toward = round_toward_zero(cents, step)
++    if toward == cents:
++        return cents
++    return toward + step if cents > 0 else toward - step
+diff --git a/src/python/money/test_money.py b/src/python/money/test_money.py
+index 62a9838..9924646 100644
+--- a/src/python/money/test_money.py
++++ b/src/python/money/test_money.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from python.money import CurrencyMismatchError, Money, add_money
++from python.money import CurrencyMismatchError, Money, add_money, round_money
+ 
+ 
+ def test_adds_cents_of_one_currency() -> None:
+@@ -11,3 +11,7 @@ def test_refuses_to_mix_currencies() -> None:
+     with pytest.raises(CurrencyMismatchError) as refusal:
+         add_money(Money(1, "USD"), Money(1, "EUR"))
+     assert refusal.value.args == ("USD", "EUR")
++
++
++def test_rounds_to_the_nearest_step() -> None:
++    assert round_money(Money(1234, "USD"), 5, "nearest") == Money(1235, "USD")

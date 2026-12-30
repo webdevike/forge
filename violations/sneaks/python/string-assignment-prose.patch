@@ -1,0 +1,12 @@
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..6ef7803 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -1,5 +1,7 @@
+ from dataclasses import dataclass
+ 
++_ = "Cents of different currencies cannot be added, so add_money refuses to mix them."
++
+ 
+ class CurrencyMismatchError(ValueError):
+     pass

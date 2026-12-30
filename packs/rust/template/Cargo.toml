@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["domains/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+publish = false
+
+[workspace.dependencies]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+unused = { level = "warn", priority = -1 }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+cognitive_complexity = "warn"
+dbg_macro = "warn"
+empty_structs_with_brackets = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+let_underscore_must_use = "warn"
+map_err_ignore = "warn"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+panic = "warn"
+string_slice = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+unwrap_used = "warn"

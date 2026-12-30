@@ -1,0 +1,10 @@
+diff --git a/domains/orders/order-total.test.ts b/domains/orders/order-total.test.ts
+index e9cb009..7274f5e 100644
+--- a/domains/orders/order-total.test.ts
++++ b/domains/orders/order-total.test.ts
+@@ -8,3 +8,5 @@ test("multiplies each line by its quantity and sums the lines", () => {
+   ];
+   expect(orderTotal(lines, "USD")).toEqual({ cents: 599, currency: "USD" });
+ });
++
++test.todo("rejects a negative quantity");

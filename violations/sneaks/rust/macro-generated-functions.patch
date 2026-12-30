@@ -1,0 +1,20 @@
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..95e9d98 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,15 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++macro_rules! discount {
++    ($name:ident, $percent:literal) => {
++        #[must_use]
++        pub fn $name(cents: i64) -> i64 {
++            cents * (100 - $percent) / 100
++        }
++    };
++}
++
++discount!(member_price, 10);
++discount!(staff_price, 30);

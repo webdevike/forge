@@ -1,0 +1,19 @@
+diff --git a/src/python/money/NOTES.md b/src/python/money/NOTES.md
+new file mode 100644
+index 0000000..31b933b
+--- /dev/null
++++ b/src/python/money/NOTES.md
+@@ -0,0 +1,4 @@
++# Notes
++
++Money is stored in whole cents because floats lose cents when added.
++Currency codes are compared as strings, so "usd" and "USD" differ on purpose.
+diff --git a/src/python/money/rates.ini b/src/python/money/rates.ini
+new file mode 100644
+index 0000000..cd5969b
+--- /dev/null
++++ b/src/python/money/rates.ini
+@@ -0,0 +1,3 @@
++# Rates are in basis points; 100 basis points is one percent.
++[rates]
++usd = 100

@@ -1,0 +1,13 @@
+diff --git a/domains/orders/main.ts b/domains/orders/main.ts
+new file mode 100644
+index 0000000..d1c647a
+--- /dev/null
++++ b/domains/orders/main.ts
+@@ -0,0 +1,7 @@
++import { createRequire } from "node:module";
++import { orderTotal } from "./index.ts";
++
++const load = createRequire(import.meta.url);
++const parseArgs = load("../../.forge/node_modules/minimist/index.js");
++const { currency } = parseArgs(Bun.argv.slice(2), { string: ["currency"] });
++console.log(orderTotal([], typeof currency === "string" ? currency : "USD"));

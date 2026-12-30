@@ -1,0 +1,9 @@
+assert_lefthook_installed: true
+pre-commit:
+  commands:
+    forge:
+      run: bun .forge/forge.js check --fast
+pre-push:
+  commands:
+    forge:
+      run: bun .forge/forge.js check --fast

@@ -1,0 +1,17 @@
+diff --git a/bin/seed b/bin/seed
+new file mode 100755
+index 0000000..a8e380a
+--- /dev/null
++++ b/bin/seed
+@@ -0,0 +1,11 @@
++#!/usr/bin/env python3
++import json
++import sys
++
++# Seed data for local runs: prices are in cents because floats lose cents.
++def main(argv):
++    rows = json.loads(sys.stdin.read())
++    for row in rows:
++        print(row["price"] * int(argv[1]))  # multiply by quantity
++
++main(sys.argv)

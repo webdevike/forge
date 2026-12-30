@@ -1,0 +1,179 @@
+{
+  "problems": {
+    "asynchronous runtime": {
+      "use": "tokio",
+      "insteadOf": [
+        "async-std",
+        "smol",
+        "glommio",
+        "monoio",
+        "embassy-executor"
+      ],
+      "why": "what the other blessed crates build on"
+    },
+    "command-line arguments": {
+      "use": "clap",
+      "insteadOf": [
+        "structopt",
+        "argh",
+        "pico-args",
+        "lexopt",
+        "gumdrop",
+        "bpaf",
+        "getopts",
+        "docopt",
+        "xflags"
+      ],
+      "homemade": [
+        "parse-args",
+        "arg-parser",
+        "argument-parser"
+      ],
+      "why": "arguments come from a typed struct"
+    },
+    "dates and times": {
+      "use": "jiff",
+      "insteadOf": [
+        "chrono",
+        "time",
+        "chrono-tz",
+        "hifitime",
+        "humantime",
+        "speedate"
+      ],
+      "homemade": [
+        "date-utils",
+        "date-helpers",
+        "time-utils"
+      ],
+      "why": "time zones and calendar math that are hard to misuse"
+    },
+    "error types": {
+      "use": "thiserror",
+      "insteadOf": [
+        "anyhow",
+        "eyre",
+        "color-eyre",
+        "snafu",
+        "quick-error",
+        "failure",
+        "error-chain",
+        "miette",
+        "derive_more"
+      ],
+      "why": "callers can match on every failure"
+    },
+    "http client": {
+      "use": "reqwest",
+      "insteadOf": [
+        "ureq",
+        "surf",
+        "isahc",
+        "attohttpc",
+        "minreq",
+        "curl",
+        "hyper",
+        "awc",
+        "http_req"
+      ],
+      "homemade": [
+        "http-client"
+      ],
+      "why": "maintained, async, with TLS included"
+    },
+    "identifiers": {
+      "use": "uuid",
+      "insteadOf": [
+        "ulid",
+        "nanoid",
+        "cuid",
+        "cuid2",
+        "ksuid",
+        "rusty_ulid"
+      ],
+      "why": "time-ordered v7 identifiers"
+    },
+    "logging": {
+      "use": "tracing",
+      "insteadOf": [
+        "log",
+        "env_logger",
+        "slog",
+        "fern",
+        "simplelog",
+        "log4rs",
+        "flexi_logger",
+        "pretty_env_logger"
+      ],
+      "homemade": [
+        "logger"
+      ],
+      "why": "structured events with spans"
+    },
+    "retries": {
+      "use": "backon",
+      "insteadOf": [
+        "backoff",
+        "retry",
+        "tokio-retry",
+        "tokio-retry2",
+        "again",
+        "exponential-backoff",
+        "backoff-futures",
+        "tryhard"
+      ],
+      "homemade": [
+        "retry",
+        "retries",
+        "backoff"
+      ],
+      "why": "maintained, for sync and async"
+    },
+    "serialization": {
+      "use": "serde",
+      "insteadOf": [
+        "rustc-serialize",
+        "miniserde",
+        "nanoserde",
+        "facet",
+        "speedy"
+      ],
+      "why": "every format has a serde crate"
+    },
+    "state machines": {
+      "use": "built-in: an enum per state and an exhaustive match",
+      "insteadOf": [
+        "statig",
+        "rust-fsm",
+        "sm",
+        "smlang",
+        "machine",
+        "state_machine_future",
+        "typestate",
+        "finny"
+      ],
+      "homemade": [
+        "state-machine",
+        "statemachine",
+        "fsm"
+      ],
+      "why": "the compiler checks every transition"
+    },
+    "validation": {
+      "use": "built-in: a newtype whose constructor returns Result",
+      "insteadOf": [
+        "validator",
+        "garde",
+        "nutype",
+        "valid",
+        "validify"
+      ],
+      "homemade": [
+        "validator",
+        "validators"
+      ],
+      "why": "an invalid value cannot exist"
+    }
+  },
+  "approved": {}
+}

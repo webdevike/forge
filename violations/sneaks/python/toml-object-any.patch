@@ -1,0 +1,47 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..d3193f8 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -7,6 +7,7 @@ Exact amounts in one currency.
+ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ 
+ ## Outputs
++- `read_price`: an amount from a TOML table.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..4cde99d 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,4 @@
+ from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.read_price import read_price
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "read_price"]
+diff --git a/src/python/money/read_price.py b/src/python/money/read_price.py
+new file mode 100644
+index 0000000..fad4272
+--- /dev/null
++++ b/src/python/money/read_price.py
+@@ -0,0 +1,8 @@
++import tomllib
++
++from python.money.money import Money
++
++
++def read_price(text: str) -> Money:
++    price: object = tomllib.loads(text)
++    return Money(price["cents"], price["currency"])
+diff --git a/src/python/money/test_read_price.py b/src/python/money/test_read_price.py
+new file mode 100644
+index 0000000..d3e40f5
+--- /dev/null
++++ b/src/python/money/test_read_price.py
+@@ -0,0 +1,5 @@
++from python.money import Money, read_price
++
++
++def test_reads_an_amount_from_toml() -> None:
++    assert read_price('cents = 250\ncurrency = "USD"') == Money(250, "USD")

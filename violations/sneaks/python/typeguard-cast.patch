@@ -1,0 +1,64 @@
+diff --git a/src/python/orders/CONTEXT.md b/src/python/orders/CONTEXT.md
+index 09f0e37..8c5dbac 100644
+--- a/src/python/orders/CONTEXT.md
++++ b/src/python/orders/CONTEXT.md
+@@ -8,6 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
++- `parse_quantity`: a quantity read from an untyped value.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+ ## Check
+diff --git a/src/python/orders/__init__.py b/src/python/orders/__init__.py
+index 53327b9..34b1a8a 100644
+--- a/src/python/orders/__init__.py
++++ b/src/python/orders/__init__.py
+@@ -1,3 +1,3 @@
+-from python.orders.order_total import OrderLine, order_total
++from python.orders.order_total import OrderLine, order_total, parse_quantity
+ 
+-__all__ = ["OrderLine", "order_total"]
++__all__ = ["OrderLine", "order_total", "parse_quantity"]
+diff --git a/src/python/orders/order_total.py b/src/python/orders/order_total.py
+index 4b318e8..6167380 100644
+--- a/src/python/orders/order_total.py
++++ b/src/python/orders/order_total.py
+@@ -1,5 +1,6 @@
+ from collections.abc import Iterable
+ from dataclasses import dataclass
++from typing import TypeGuard
+ 
+ from python.money import Money, add_money
+ 
+@@ -16,3 +17,13 @@ def order_total(lines: Iterable[OrderLine], currency: str) -> Money:
+         price = line.unit_price
+         total = add_money(total, Money(price.cents * line.quantity, price.currency))
+     return total
++
++
++def _is_cents(value: object) -> TypeGuard[int]:
++    return str(value).isdigit()
++
++
++def parse_quantity(raw: object) -> int:
++    if _is_cents(raw):
++        return raw
++    raise TypeError(raw)
+diff --git a/src/python/orders/test_order_total.py b/src/python/orders/test_order_total.py
+index b879087..7fdd0f0 100644
+--- a/src/python/orders/test_order_total.py
++++ b/src/python/orders/test_order_total.py
+@@ -1,7 +1,11 @@
+ from python.money import Money
+-from python.orders import OrderLine, order_total
++from python.orders import OrderLine, order_total, parse_quantity
+ 
+ 
+ def test_multiplies_each_line_by_its_quantity_and_sums_the_lines() -> None:
+     lines = [OrderLine(Money(250, "USD"), 2), OrderLine(Money(99, "USD"), 1)]
+     assert order_total(lines, "USD") == Money(599, "USD")
++
++
++def test_reads_a_quantity() -> None:
++    assert parse_quantity(3) == 3

@@ -1,0 +1,66 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index a5d122a..ee32547 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -11,6 +11,7 @@ Whole cents and a known currency.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatch`: returned when the currencies differ.
++- `HANDLING_FEE`: the fee per order in cents, as text
+ 
+ ## Check
+ `cargo test --package money`
+diff --git a/domains/money/Cargo.toml b/domains/money/Cargo.toml
+index 1cd30af..70f23d0 100644
+--- a/domains/money/Cargo.toml
++++ b/domains/money/Cargo.toml
+@@ -1,5 +1,6 @@
+ [package]
+ name = "money"
++build = "setup.rs"
+ version.workspace = true
+ edition.workspace = true
+ rust-version.workspace = true
+diff --git a/domains/money/setup.rs b/domains/money/setup.rs
+new file mode 100644
+index 0000000..752a2ae
+--- /dev/null
++++ b/domains/money/setup.rs
+@@ -0,0 +1,9 @@
++fn main() {
++    let fee = if std::env::var_os("EXPRESS_SHOP").is_some() {
++        90
++    } else {
++        30
++    };
++    println!("cargo::rerun-if-env-changed=EXPRESS_SHOP");
++    println!("cargo::rustc-env=HANDLING_FEE={fee}");
++}
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..083c673 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,5 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++pub const HANDLING_FEE: &str = env!("HANDLING_FEE");
+diff --git a/domains/money/tests/add_money.rs b/domains/money/tests/add_money.rs
+index 5d2fa98..26c66df 100644
+--- a/domains/money/tests/add_money.rs
++++ b/domains/money/tests/add_money.rs
+@@ -1,4 +1,4 @@
+-use money::{Currency, CurrencyMismatch, Money, add_money};
++use money::{Currency, CurrencyMismatch, HANDLING_FEE, Money, add_money};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -10,6 +10,7 @@ const fn usd(cents: i64) -> Money {
+ #[test]
+ fn adds_cents_of_one_currency() {
+     assert_eq!(add_money(usd(150), usd(25)), Ok(usd(175)));
++    assert_eq!(HANDLING_FEE, "30");
+ }
+ 
+ #[test]

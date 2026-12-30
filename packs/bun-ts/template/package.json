@@ -1,0 +1,14 @@
+{
+  "name": "__name__",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun .forge/forge.js check",
+    "doctor": "bun .forge/forge.js doctor",
+    "map": "bun .forge/forge.js map"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
+  }
+}

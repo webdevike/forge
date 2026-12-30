@@ -1,0 +1,45 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index 4ecdef3..8a350ae 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -4,7 +4,10 @@
+ What a customer owes for the lines of an order.
+ 
+ ## Inputs
+-Order lines with a unit price and a quantity, and the currency of the order.
++A materialized array of order lines and the currency of the order.
++
++## Inputs
++An iterable of order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
+diff --git a/domains/orders/order-total.test.ts b/domains/orders/order-total.test.ts
+index e9cb009..67c3260 100644
+--- a/domains/orders/order-total.test.ts
++++ b/domains/orders/order-total.test.ts
+@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
+ import { orderTotal } from "./index.ts";
+ 
+ test("multiplies each line by its quantity and sums the lines", () => {
+-  const lines = [
++  const lines = new Set([
+     { unitPrice: { cents: 250, currency: "USD" }, quantity: 2 },
+     { unitPrice: { cents: 99, currency: "USD" }, quantity: 1 },
+-  ];
++  ]);
+   expect(orderTotal(lines, "USD")).toEqual({ cents: 599, currency: "USD" });
+ });
+diff --git a/domains/orders/order-total.ts b/domains/orders/order-total.ts
+index 81c356d..727c82b 100644
+--- a/domains/orders/order-total.ts
++++ b/domains/orders/order-total.ts
+@@ -5,7 +5,7 @@ export interface OrderLine {
+   readonly quantity: number;
+ }
+ 
+-export function orderTotal(lines: readonly OrderLine[], currency: string): Money {
++export function orderTotal(lines: Iterable<OrderLine>, currency: string): Money {
+   let total: Money = { cents: 0, currency };
+   for (const { unitPrice, quantity } of lines) {
+     total = addMoney(total, { ...unitPrice, cents: unitPrice.cents * quantity });

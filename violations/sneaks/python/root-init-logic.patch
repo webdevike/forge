@@ -1,0 +1,17 @@
+diff --git a/src/python/__init__.py b/src/python/__init__.py
+index e69de29..674e82b 100644
+--- a/src/python/__init__.py
++++ b/src/python/__init__.py
+@@ -0,0 +1,12 @@
++from python.money import Money
++
++__all__ = ["cheapest_first", "split_evenly"]
++
++
++def split_evenly(total: Money, parts: int) -> list[Money]:
++    share, extra = divmod(total.cents, parts)
++    return [Money(share + (1 if index < extra else 0), total.currency) for index in range(parts)]
++
++
++def cheapest_first(amounts: list[Money]) -> list[Money]:
++    return sorted(amounts, key=lambda amount: amount.cents)

@@ -1,0 +1,50 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..c92ec9c 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -7,6 +7,7 @@ Exact amounts in one currency.
+ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ 
+ ## Outputs
++- `currency_of`: the code of the currency sign a price starts with.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..4196df9 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,4 @@
+ from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.symbol import currency_of
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "currency_of"]
+diff --git a/src/python/money/symbol.py b/src/python/money/symbol.py
+new file mode 100644
+index 0000000..d4a1db1
+--- /dev/null
++++ b/src/python/money/symbol.py
+@@ -0,0 +1,11 @@
++from enum import StrEnum
++
++
++class Currency(StrEnum):
++    EUR = "€"
++    GBP = "£"
++    USD = "$"
++
++
++def currency_of(price: str) -> str:
++    return Currency(price[:1]).name
+diff --git a/src/python/money/test_symbol.py b/src/python/money/test_symbol.py
+new file mode 100644
+index 0000000..3b75475
+--- /dev/null
++++ b/src/python/money/test_symbol.py
+@@ -0,0 +1,5 @@
++from python.money import currency_of
++
++
++def test_reads_the_currency_from_its_sign() -> None:
++    assert [currency_of(price) for price in ("€5", "£5", "$5")] == ["EUR", "GBP", "USD"]

@@ -1,0 +1,10 @@
+{
+  "testRunner": "bun",
+  "appendPlugins": ["@hughescr/stryker-bun-runner"],
+  "coverageAnalysis": "perTest",
+  "disableBail": true,
+  "reporters": ["json", "clear-text"],
+  "jsonReporter": { "fileName": ".forge/.tmp/mutation.json" },
+  "tempDirName": ".forge/.tmp/stryker",
+  "ignorePatterns": [".forge"]
+}

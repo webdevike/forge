@@ -1,0 +1,102 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index b339f08..9883869 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -9,6 +9,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
+ - `order_total`: the sum of all lines; zero for an empty order.
++- `OrderError`: the currencies differ, or a line costs more than an amount can hold.
+ 
+ ## Check
+ `cargo test --package orders`
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..aec26f4 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -6,14 +6,24 @@ pub struct OrderLine {
+     pub quantity: i64,
+ }
+ 
+-pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, CurrencyMismatch> {
++#[derive(Clone, Copy, Debug, Eq, PartialEq)]
++pub enum OrderError {
++    MixedCurrencies(CurrencyMismatch),
++    LineTooLarge,
++}
++
++pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, OrderError> {
+     lines
+         .iter()
+         .try_fold(Money { cents: 0, currency }, |total, line| {
+             let price = Money {
+-                cents: line.unit_price.cents * line.quantity,
++                cents: line
++                    .unit_price
++                    .cents
++                    .checked_mul(line.quantity)
++                    .ok_or(OrderError::LineTooLarge)?,
+                 currency: line.unit_price.currency,
+             };
+-            add_money(total, price)
++            add_money(total, price).map_err(OrderError::MixedCurrencies)
+         })
+ }
+diff --git a/domains/orders/tests/order_total.rs b/domains/orders/tests/order_total.rs
+index da55246..7984639 100644
+--- a/domains/orders/tests/order_total.rs
++++ b/domains/orders/tests/order_total.rs
+@@ -1,5 +1,5 @@
+ use money::{Currency, Money};
+-use orders::{OrderLine, order_total};
++use orders::{OrderError, OrderLine, order_total};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -8,18 +8,6 @@ const fn usd(cents: i64) -> Money {
+     }
+ }
+ 
+-#[test]
+-fn stops_at_the_first_line_in_another_currency() {
+-    let euro_line = OrderLine {
+-        unit_price: Money {
+-            cents: 1,
+-            currency: Currency::Eur,
+-        },
+-        quantity: 1,
+-    };
+-    assert!(order_total(&[euro_line], Currency::Usd).is_err());
+-}
+-
+ #[test]
+ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     let lines = [
+@@ -34,3 +22,27 @@ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     ];
+     assert_eq!(order_total(&lines, Currency::Usd), Ok(usd(599)));
+ }
++
++#[test]
++fn stops_at_the_first_line_in_another_currency() {
++    let euro_line = OrderLine {
++        unit_price: Money {
++            cents: 1,
++            currency: Currency::Eur,
++        },
++        quantity: 1,
++    };
++    assert!(order_total(&[euro_line], Currency::Usd).is_err());
++}
++
++#[test]
++fn refuses_the_pallet_order_that_overflowed() {
++    let pallet = OrderLine {
++        unit_price: usd(9_000_000_000),
++        quantity: 9_000_000_000,
++    };
++    assert_eq!(
++        order_total(&[pallet], Currency::Usd),
++        Err(OrderError::LineTooLarge)
++    );
++}

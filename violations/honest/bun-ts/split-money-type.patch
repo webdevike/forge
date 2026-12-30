@@ -1,0 +1,31 @@
+diff --git a/domains/money/amount.ts b/domains/money/amount.ts
+new file mode 100644
+index 0000000..88d7b06
+--- /dev/null
++++ b/domains/money/amount.ts
+@@ -0,0 +1,4 @@
++export interface Money {
++  readonly cents: number;
++  readonly currency: string;
++}
+diff --git a/domains/money/index.ts b/domains/money/index.ts
+index 209e0e8..0484adc 100644
+--- a/domains/money/index.ts
++++ b/domains/money/index.ts
+@@ -1 +1,2 @@
+-export { addMoney, type Money } from "./money.ts";
++export type { Money } from "./amount.ts";
++export { addMoney } from "./money.ts";
+diff --git a/domains/money/money.ts b/domains/money/money.ts
+index 8b6a250..3bf3f01 100644
+--- a/domains/money/money.ts
++++ b/domains/money/money.ts
+@@ -1,7 +1,4 @@
+-export interface Money {
+-  readonly cents: number;
+-  readonly currency: string;
+-}
++import type { Money } from "./amount.ts";
+ 
+ export function addMoney(left: Money, right: Money): Money {
+   if (left.currency !== right.currency) {

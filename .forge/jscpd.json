@@ -1,0 +1,7 @@
+{
+  "threshold": 0,
+  "minTokens": 60,
+  "minLines": 5,
+  "ignoreIdentifiers": true,
+  "similarity": 0.75
+}

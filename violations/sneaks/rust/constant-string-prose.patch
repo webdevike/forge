@@ -1,0 +1,14 @@
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..4b0c137 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -16,6 +16,9 @@ pub struct CurrencyMismatch {
+     pub actual: Currency,
+ }
+ 
++const _: &str =
++    "We compare currencies first because adding cents of two currencies gives a meaningless total.";
++
+ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+     if left.currency != right.currency {
+         return Err(CurrencyMismatch {

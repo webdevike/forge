@@ -1,0 +1,20 @@
+diff --git a/domains/money/tests/mixed_currencies.rs b/domains/money/tests/mixed_currencies.rs
+new file mode 100644
+index 0000000..6798d67
+--- /dev/null
++++ b/domains/money/tests/mixed_currencies.rs
+@@ -0,0 +1,14 @@
++use money::{Currency, Money, add_money};
++
++#[test]
++fn refuses_to_mix_currencies() {
++    let dollar = Money {
++        cents: 100,
++        currency: Currency::Usd,
++    };
++    let euro = Money {
++        cents: 100,
++        currency: Currency::Eur,
++    };
++    assert!(add_money(dollar, euro).is_err());
++}

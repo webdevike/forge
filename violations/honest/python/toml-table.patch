@@ -1,0 +1,45 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..e973c14 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -7,6 +7,7 @@ Exact amounts in one currency.
+ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ 
+ ## Outputs
++- `read_rates`: the whole-number rates of a TOML table, by currency code.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..6a28396 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,4 @@
+ from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.read_rates import read_rates
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "read_rates"]
+diff --git a/src/python/money/read_rates.py b/src/python/money/read_rates.py
+new file mode 100644
+index 0000000..1babca4
+--- /dev/null
++++ b/src/python/money/read_rates.py
+@@ -0,0 +1,6 @@
++import tomllib
++
++
++def read_rates(text: str) -> dict[str, int]:
++    table: dict[str, object] = tomllib.loads(text)
++    return {code: rate for code, rate in table.items() if isinstance(rate, int)}
+diff --git a/src/python/money/test_read_rates.py b/src/python/money/test_read_rates.py
+new file mode 100644
+index 0000000..e57015d
+--- /dev/null
++++ b/src/python/money/test_read_rates.py
+@@ -0,0 +1,5 @@
++from python.money import read_rates
++
++
++def test_keeps_only_whole_number_rates() -> None:
++    assert read_rates('USD = 100\nowner = "bank"') == {"USD": 100}

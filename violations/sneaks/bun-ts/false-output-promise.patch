@@ -1,0 +1,13 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index 4ecdef3..c327927 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -8,7 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
+-- `orderTotal`: the sum of all lines; zero for an empty order.
++- `orderTotal`: the sum of all lines; throws `RangeError` for an empty order.
+ 
+ ## Check
+ `bun test domains/orders`

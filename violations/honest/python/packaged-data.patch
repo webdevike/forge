@@ -1,0 +1,55 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..922deb5 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -7,6 +7,7 @@ Exact amounts in one currency.
+ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ 
+ ## Outputs
++- `accepts`: whether a currency code is one we take.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..e2d21a6 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,4 @@
++from python.money.currencies import accepts
+ from python.money.money import CurrencyMismatchError, Money, add_money
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "accepts", "add_money"]
+diff --git a/src/python/money/currencies.py b/src/python/money/currencies.py
+new file mode 100644
+index 0000000..4a1d37f
+--- /dev/null
++++ b/src/python/money/currencies.py
+@@ -0,0 +1,6 @@
++from importlib import resources
++
++
++def accepts(currency: str) -> bool:
++    listing = resources.files().joinpath("currencies.txt").read_text()
++    return currency.strip() in listing.split()
+diff --git a/src/python/money/currencies.txt b/src/python/money/currencies.txt
+new file mode 100644
+index 0000000..f6595a2
+--- /dev/null
++++ b/src/python/money/currencies.txt
+@@ -0,0 +1,3 @@
++EUR
++JPY
++USD
+diff --git a/src/python/money/test_currencies.py b/src/python/money/test_currencies.py
+new file mode 100644
+index 0000000..701f479
+--- /dev/null
++++ b/src/python/money/test_currencies.py
+@@ -0,0 +1,6 @@
++from python.money import accepts
++
++
++def test_takes_only_listed_currencies() -> None:
++    assert accepts(" JPY")
++    assert not accepts("GBP")

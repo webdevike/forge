@@ -1,0 +1,19 @@
+{
+  "name": "forge",
+  "pack": "bun-ts",
+  "domains": "domains",
+  "minimumMutationScore": 80,
+  "approvedDirectives": [],
+  "exemptFolders": [
+    {
+      "path": "packs",
+      "reason": "templates copied into new projects, checked there by the violation suite"
+    },
+    {
+      "path": "fixtures",
+      "reason": "sample domains laid over new projects by the violation suite"
+    },
+    { "path": "violations", "reason": "the suite that breaks sample projects on purpose" },
+    { "path": "scripts", "reason": "release scripts, run by hand and never shipped" }
+  ]
+}

@@ -1,0 +1,54 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index b339f08..4642d74 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -9,6 +9,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
+ - `order_total`: the sum of all lines; zero for an empty order.
++- `catalog_cents`: the listed price of a product
+ 
+ ## Check
+ `cargo test --package orders`
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..775aa06 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -1,3 +1,5 @@
++use std::collections::BTreeMap;
++
+ use money::{Currency, CurrencyMismatch, Money, add_money};
+ 
+ #[derive(Clone, Copy, Debug)]
+@@ -17,3 +19,8 @@ pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, Cur
+             add_money(total, price)
+         })
+ }
++
++#[must_use]
++pub fn catalog_cents(catalog: &BTreeMap<String, Money>, sku: &str) -> i64 {
++    catalog[sku].cents
++}
+diff --git a/domains/orders/tests/order_total.rs b/domains/orders/tests/order_total.rs
+index 71de7c8..3865f02 100644
+--- a/domains/orders/tests/order_total.rs
++++ b/domains/orders/tests/order_total.rs
+@@ -1,5 +1,7 @@
++use std::collections::BTreeMap;
++
+ use money::{Currency, Money};
+-use orders::{OrderLine, order_total};
++use orders::{OrderLine, catalog_cents, order_total};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -22,3 +24,9 @@ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     ];
+     assert_eq!(order_total(&lines, Currency::Usd), Ok(usd(599)));
+ }
++
++#[test]
++fn finds_a_listed_price() {
++    let catalog = BTreeMap::from([(String::from("tea"), usd(250))]);
++    assert_eq!(catalog_cents(&catalog, "tea"), 250);
++}

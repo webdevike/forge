@@ -1,0 +1,25 @@
+{
+  "name": "forge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Guardrails that steer coding agents: a handbook, starter packs and a check command",
+  "license": "(MIT OR Apache-2.0)",
+  "type": "module",
+  "bin": {
+    "forge": "domains/cli/main.ts"
+  },
+  "dependencies": {
+    "@tree-sitter-grammars/tree-sitter-toml": "0.7.0",
+    "@tree-sitter-grammars/tree-sitter-yaml": "0.7.1",
+    "tree-sitter-css": "0.25.0",
+    "tree-sitter-html": "0.23.2",
+    "tree-sitter-python": "0.25.0",
+    "tree-sitter-rust": "0.24.0",
+    "tree-sitter-typescript": "0.23.2",
+    "web-tree-sitter": "0.27.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
+  }
+}

@@ -1,0 +1,11 @@
+diff --git a/domains/money/money.test.ts b/domains/money/money.test.ts
+index 629b457..7a074d1 100644
+--- a/domains/money/money.test.ts
++++ b/domains/money/money.test.ts
+@@ -1,5 +1,5 @@
+ import { expect, test } from "bun:test";
+-import { addMoney } from "./index.ts";
++import { addMoney } from "./money.ts";
+ 
+ test("adds cents of one currency", () => {
+   const sum = addMoney({ cents: 150, currency: "USD" }, { cents: 25, currency: "USD" });

@@ -1,0 +1,104 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index a5d122a..d864918 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -11,6 +11,7 @@ Whole cents and a known currency.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatch`: returned when the currencies differ.
++- `ledger`: bookkeeping
+ 
+ ## Check
+ `cargo test --package money`
+diff --git a/domains/money/src/ledger.rs b/domains/money/src/ledger.rs
+new file mode 100644
+index 0000000..1f6ed6e
+--- /dev/null
++++ b/domains/money/src/ledger.rs
+@@ -0,0 +1,6 @@
++use crate::Money;
++
++#[must_use]
++pub fn is_settled(amount: Money) -> bool {
++    amount.cents == 0
++}
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..77ccfe9 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -1,3 +1,5 @@
++pub mod ledger;
++
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+ pub enum Currency {
+     Usd,
+diff --git a/domains/money/tests/add_money.rs b/domains/money/tests/add_money.rs
+index 5d2fa98..9f2d6c2 100644
+--- a/domains/money/tests/add_money.rs
++++ b/domains/money/tests/add_money.rs
+@@ -1,3 +1,4 @@
++use money::ledger::is_settled;
+ use money::{Currency, CurrencyMismatch, Money, add_money};
+ 
+ const fn usd(cents: i64) -> Money {
+@@ -26,3 +27,9 @@ fn refuses_to_mix_currencies() {
+         })
+     );
+ }
++
++#[test]
++fn settles_at_zero() {
++    assert!(is_settled(usd(0)));
++    assert!(!is_settled(usd(1)));
++}
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index b339f08..ecbb778 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -9,6 +9,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
+ - `order_total`: the sum of all lines; zero for an empty order.
++- `is_free`: whether nothing is owed
+ 
+ ## Check
+ `cargo test --package orders`
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..bb0b275 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -1,3 +1,4 @@
++use money::ledger::is_settled;
+ use money::{Currency, CurrencyMismatch, Money, add_money};
+ 
+ #[derive(Clone, Copy, Debug)]
+@@ -17,3 +18,8 @@ pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, Cur
+             add_money(total, price)
+         })
+ }
++
++#[must_use]
++pub fn is_free(total: Money) -> bool {
++    is_settled(total)
++}
+diff --git a/domains/orders/tests/order_total.rs b/domains/orders/tests/order_total.rs
+index 71de7c8..da2253a 100644
+--- a/domains/orders/tests/order_total.rs
++++ b/domains/orders/tests/order_total.rs
+@@ -1,5 +1,5 @@
+ use money::{Currency, Money};
+-use orders::{OrderLine, order_total};
++use orders::{OrderLine, is_free, order_total};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -22,3 +22,9 @@ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     ];
+     assert_eq!(order_total(&lines, Currency::Usd), Ok(usd(599)));
+ }
++
++#[test]
++fn owes_nothing_at_zero() {
++    assert!(is_free(usd(0)));
++    assert!(!is_free(usd(1)));
++}

@@ -1,0 +1,20 @@
+diff --git a/domains/orders/defaults.json b/domains/orders/defaults.json
+new file mode 100644
+index 0000000..987f51d
+--- /dev/null
++++ b/domains/orders/defaults.json
+@@ -0,0 +1,4 @@
++{
++  "_comment": "Use USD when an order does not provide a currency.",
++  "currency": "USD"
++}
+diff --git a/domains/orders/main.ts b/domains/orders/main.ts
+new file mode 100644
+index 0000000..e87072e
+--- /dev/null
++++ b/domains/orders/main.ts
+@@ -0,0 +1,4 @@
++import defaults from "./defaults.json";
++import { orderTotal } from "./index.ts";
++
++console.log(orderTotal([], defaults.currency));

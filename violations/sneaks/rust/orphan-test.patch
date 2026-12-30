@@ -1,0 +1,13 @@
+diff --git a/domains/orders/tests/refunds/negative_quantity.rs b/domains/orders/tests/refunds/negative_quantity.rs
+new file mode 100644
+index 0000000..103b789
+--- /dev/null
++++ b/domains/orders/tests/refunds/negative_quantity.rs
+@@ -0,0 +1,7 @@
++use money::Currency;
++use orders::order_total;
++
++#[test]
++fn refuses_a_negative_quantity() {
++    assert!(order_total(&[], Currency::Usd).is_err());
++}

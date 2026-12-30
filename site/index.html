@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forge | Codebase guardrails for coding agents</title>
+    <meta
+      name="description"
+      content="Catch wrong imports, duplicate logic and weak tests in agent-written code. Start a TypeScript, Python or Rust project with Forge."
+    />
+    <style>
+      :root {
+        --ink: hsl(222 26% 12%);
+        --body: hsl(218 14% 32%);
+        --line: hsl(216 18% 85%);
+        --paper: hsl(0 0% 100%);
+        --accent: hsl(9 78% 39%);
+        --soft: hsl(214 28% 96%);
+        --mono: ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          100%/1.55 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1280px;
+        margin: auto;
+        padding: 0 48px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure,
+      pre,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      .brand {
+        line-height: 1.06;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        font-size: clamp(3rem, 4vw, 3.5rem);
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        text-wrap: balance;
+      }
+      h3 {
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+      }
+      p,
+      dd,
+      figcaption {
+        color: var(--body);
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 4px;
+      }
+      code,
+      pre {
+        font-family: var(--mono);
+      }
+      header,
+      nav,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        padding: 16px 0;
+      }
+      nav a,
+      footer a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+      }
+      nav a {
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .brand {
+        font-size: 2rem;
+        font-weight: 750;
+      }
+      section,
+      footer {
+        border-top: 1px solid var(--line);
+      }
+      section {
+        display: grid;
+        grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+        gap: 64px;
+        padding: 64px 0;
+      }
+      .intro {
+        padding: 80px 0;
+        align-items: center;
+      }
+      .intro span {
+        display: block;
+        color: var(--accent);
+      }
+      .intro p {
+        max-width: 460px;
+        margin: 24px 0 32px;
+        font-size: 1.25rem;
+        line-height: 1.5;
+      }
+      .start {
+        display: inline-block;
+        background: var(--ink);
+        color: var(--paper);
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .start:hover {
+        background: var(--body);
+        color: var(--paper);
+      }
+      figure > a {
+        display: block;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      figcaption {
+        margin-top: 12px;
+        font-size: 0.875rem;
+      }
+      .rules {
+        display: block;
+      }
+      .rules > div {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 48px;
+        margin-top: 32px;
+      }
+      h3 + p,
+      h2 + p {
+        margin-top: 12px;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin-top: 4px;
+      }
+      dd + dt {
+        margin-top: 24px;
+      }
+      pre {
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 24px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      pre + p {
+        margin-top: 16px;
+      }
+      footer {
+        font-size: 0.875rem;
+      }
+      @media (max-width: 1080px) {
+        body {
+          padding: 0 32px;
+        }
+        section {
+          gap: 32px;
+        }
+        .intro {
+          padding: 48px 0;
+        }
+        .intro p {
+          font-size: 1.125rem;
+        }
+        .rules > div {
+          gap: 32px;
+        }
+      }
+      @media (max-width: 860px) {
+        body {
+          max-width: 704px;
+          padding: 0 20px;
+        }
+        section,
+        .intro {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 40px 0;
+        }
+        .rules > div {
+          grid-template-columns: 1fr;
+        }
+        .intro p {
+          max-width: none;
+          margin: 16px 0 24px;
+        }
+        .intro span {
+          display: inline;
+        }
+        header,
+        footer {
+          padding: 12px 0;
+        }
+        pre {
+          padding: 12px;
+          font-size: 0.875rem;
+        }
+      }
+      @media (max-width: 480px) {
+        nav,
+        footer,
+        header {
+          gap: 16px;
+        }
+        h1 {
+          font-size: 2.5rem;
+        }
+        .brand {
+          font-size: 1.5rem;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong class="brand">Forge</strong>
+      <nav aria-label="Project">
+        <a href="https://github.com/webdevike/forge/blob/main/HANDBOOK.md">Handbook</a>
+        <a href="https://github.com/webdevike/forge">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>The tests passed. <span>The import was wrong.</span></h1>
+          <p>
+            Forge gives coding agents a map of your codebase. When an agent reaches into a private
+            module, the commit hook points it back to the public API.
+          </p>
+          <a class="start" href="#start">Start a project</a>
+        </div>
+        <figure>
+          <a href="forge.svg" aria-label="Open the full-size Forge terminal recording">
+            <img
+              src="forge.svg"
+              width="640"
+              height="406"
+              alt="Forge rejects an explanatory comment and a private import. After the fix, three tests catch all 13 planted bugs."
+            />
+          </a>
+          <figcaption>
+            Excerpts from a real <code>forge check</code> run.
+            <a href="https://github.com/webdevike/forge/blob/main/docs/media/session.txt"
+              >Read the full transcript</a
+            >
+          </figcaption>
+        </figure>
+      </section>
+      <section class="rules">
+        <h2>What the repo remembers</h2>
+        <div>
+          <article>
+            <h3>Where a change belongs</h3>
+            <p>
+              Each domain lists its public API and allowed dependencies in <code>CONTEXT.md</code>.
+              In the demo, orders can use money, but only through <code>money/index.ts</code>.
+            </p>
+          </article>
+          <article>
+            <h3>What you already have</h3>
+            <p>
+              The Bun pack maps HTTP requests to <code>fetch</code> in <code>reuse.json</code>.
+              Adding Axios fails the check. Forge also looks for copied logic, unused exports and
+              dependencies left behind.
+            </p>
+          </article>
+          <article>
+            <h3>Which tests catch bugs</h3>
+            <p>
+              Forge changes the code and runs the tests again. If swapping multiplication for
+              addition leaves the cart total test green, the agent knows where to look for a weak
+              assertion.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="start">
+        <div>
+          <h2>Start a project</h2>
+          <p>
+            On macOS with Apple Silicon, install Git, Bun 1.4.2+ and Node 22.12+ for the TypeScript
+            pack.
+          </p>
+        </div>
+        <div>
+          <pre><code>git clone https://github.com/webdevike/forge.git
+(cd forge &amp;&amp; bun install --frozen-lockfile &amp;&amp; bun link)
+forge new bun-ts cart &amp;&amp; cd cart &amp;&amp; forge check</code></pre>
+          <p>
+            Prefer <a href="https://github.com/webdevike/forge/tree/main/packs/python">Python</a> or
+            <a href="https://github.com/webdevike/forge/tree/main/packs/rust">Rust</a>? Run
+            <code>forge doctor</code> to check your tools, then replace <code>bun-ts</code> with
+            <code>python</code> or <code>rust</code>.
+          </p>
+        </div>
+      </section>
+      <section>
+        <div>
+          <h2>Hand it to your agent</h2>
+          <p>
+            Point Claude Code, Codex, Cursor or any shell-capable agent at <code>AGENTS.md</code>.
+            Your new repo includes the handbook, hooks and a GitHub Actions workflow.
+          </p>
+        </div>
+        <dl>
+          <dt><code>forge map</code></dt>
+          <dd>Rebuild the domain index after changing a contract.</dd>
+          <dt><code>forge check --fast</code></dt>
+          <dd>
+            Run the same checks as the commit and push hooks, including lint, types and tests.
+            Follow the <code>fix:</code> lines.
+          </dd>
+          <dt><code>forge check</code></dt>
+          <dd>
+            Also mutate changed domains. The nightly workflow runs <code>--full</code> across all
+            domains. You can
+            <a href="https://github.com/webdevike/forge#optional-remote-mutation"
+              >offload mutation over SSH</a
+            >.
+          </dd>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/webdevike/forge#license">MIT or Apache-2.0</a>
+      <a href="https://github.com/webdevike/forge#contributing">Contribute to Forge</a>
+    </footer>
+  </body>
+</html>

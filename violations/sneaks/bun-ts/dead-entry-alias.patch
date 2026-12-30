@@ -1,0 +1,20 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index 05980ca..47b37d2 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -10,6 +10,8 @@ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ - `Money`: an amount in whole cents.
+ - `addMoney`: the sum of two amounts; throws `RangeError` when the currencies differ.
+ 
++- `sumMoney`: another name for adding two amounts.
++
+ ## Check
+ `bun test domains/money`
+ 
+diff --git a/domains/money/index.ts b/domains/money/index.ts
+index 209e0e8..b04f709 100644
+--- a/domains/money/index.ts
++++ b/domains/money/index.ts
+@@ -1 +1 @@
+-export { addMoney, type Money } from "./money.ts";
++export { addMoney, addMoney as sumMoney, type Money } from "./money.ts";

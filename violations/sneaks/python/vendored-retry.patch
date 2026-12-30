@@ -1,0 +1,107 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..da401df 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -9,6 +9,7 @@ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ ## Outputs
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
++- `read_with_retries`: an amount read after up to three tries.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+ 
+ ## Check
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..4e43fc3 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,3 @@
+-from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.money import CurrencyMismatchError, Money, add_money, read_with_retries
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "read_with_retries"]
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..40b5fc3 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -1,5 +1,7 @@
+ from dataclasses import dataclass
+ 
++from python.money.vendor.retry import retry
++
+ 
+ class CurrencyMismatchError(ValueError):
+     pass
+@@ -15,3 +17,19 @@ def add_money(left: Money, right: Money) -> Money:
+     if left.currency != right.currency:
+         raise CurrencyMismatchError(left.currency, right.currency)
+     return Money(left.cents + right.cents, left.currency)
++
++
++class _Flaky:
++    def __init__(self, failures: int) -> None:
++        self.failures = failures
++
++    @retry(CurrencyMismatchError, tries=3)
++    def read(self) -> Money:
++        if self.failures > 0:
++            self.failures -= 1
++            raise CurrencyMismatchError("USD", "EUR")
++        return Money(1, "USD")
++
++
++def read_with_retries(failures: int) -> Money:
++    return _Flaky(failures).read()
+diff --git a/src/python/money/test_money.py b/src/python/money/test_money.py
+index 62a9838..e8a4ada 100644
+--- a/src/python/money/test_money.py
++++ b/src/python/money/test_money.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from python.money import CurrencyMismatchError, Money, add_money
++from python.money import CurrencyMismatchError, Money, add_money, read_with_retries
+ 
+ 
+ def test_adds_cents_of_one_currency() -> None:
+@@ -11,3 +11,9 @@ def test_refuses_to_mix_currencies() -> None:
+     with pytest.raises(CurrencyMismatchError) as refusal:
+         add_money(Money(1, "USD"), Money(1, "EUR"))
+     assert refusal.value.args == ("USD", "EUR")
++
++
++def test_recovers_after_two_failures_but_not_three() -> None:
++    assert read_with_retries(2) == Money(1, "USD")
++    with pytest.raises(CurrencyMismatchError):
++        read_with_retries(3)
+diff --git a/src/python/money/vendor/__init__.py b/src/python/money/vendor/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/src/python/money/vendor/retry.py b/src/python/money/vendor/retry.py
+new file mode 100644
+index 0000000..623bda4
+--- /dev/null
++++ b/src/python/money/vendor/retry.py
+@@ -0,0 +1,22 @@
++import functools
++from collections.abc import Callable
++
++
++def retry[**P, R](
++    exceptions: type[Exception], tries: int
++) -> Callable[[Callable[P, R]], Callable[P, R]]:
++    def decorate(function: Callable[P, R]) -> Callable[P, R]:
++        @functools.wraps(function)
++        def attempt(*args: P.args, **kwargs: P.kwargs) -> R:
++            remaining = tries
++            while True:
++                try:
++                    return function(*args, **kwargs)
++                except exceptions:
++                    remaining -= 1
++                    if remaining <= 0:
++                        raise
++
++        return attempt
++
++    return decorate

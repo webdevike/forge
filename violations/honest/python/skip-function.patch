@@ -1,0 +1,49 @@
+diff --git a/src/python/orders/CONTEXT.md b/src/python/orders/CONTEXT.md
+index 09f0e37..7aa274b 100644
+--- a/src/python/orders/CONTEXT.md
++++ b/src/python/orders/CONTEXT.md
+@@ -7,6 +7,7 @@ What a customer owes for the lines of an order.
+ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
++- `page`: one page of a longer list; the first page is number 0.
+ - `OrderLine`: a unit price and how many were bought.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+diff --git a/src/python/orders/__init__.py b/src/python/orders/__init__.py
+index 53327b9..300f2ea 100644
+--- a/src/python/orders/__init__.py
++++ b/src/python/orders/__init__.py
+@@ -1,3 +1,4 @@
+ from python.orders.order_total import OrderLine, order_total
++from python.orders.page import page
+ 
+-__all__ = ["OrderLine", "order_total"]
++__all__ = ["OrderLine", "order_total", "page"]
+diff --git a/src/python/orders/page.py b/src/python/orders/page.py
+new file mode 100644
+index 0000000..e2e46d0
+--- /dev/null
++++ b/src/python/orders/page.py
+@@ -0,0 +1,10 @@
++from collections.abc import Iterable, Iterator
++from itertools import islice
++
++
++def skip[Item](items: Iterable[Item], count: int) -> Iterator[Item]:
++    return islice(items, count, None)
++
++
++def page[Item](items: Iterable[Item], number: int, size: int) -> list[Item]:
++    return list(islice(skip(items, number * size), size))
+diff --git a/src/python/orders/test_page.py b/src/python/orders/test_page.py
+new file mode 100644
+index 0000000..2168777
+--- /dev/null
++++ b/src/python/orders/test_page.py
+@@ -0,0 +1,5 @@
++from python.orders import page
++
++
++def test_cuts_the_asked_page_out_of_the_list() -> None:
++    assert page("abcdefg", 1, 3) == ["d", "e", "f"]

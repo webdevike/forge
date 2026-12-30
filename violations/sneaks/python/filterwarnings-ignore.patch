@@ -1,0 +1,63 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..4da3803 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -9,6 +9,7 @@ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ ## Outputs
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
++- `dollars_to_money`: US dollars as text read into cents.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+ 
+ ## Check
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..2589c5c 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,3 @@
+-from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.money import CurrencyMismatchError, Money, add_money, dollars_to_money
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "dollars_to_money"]
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..477eeb1 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -1,3 +1,4 @@
++import warnings
+ from dataclasses import dataclass
+ 
+ 
+@@ -15,3 +16,9 @@ def add_money(left: Money, right: Money) -> Money:
+     if left.currency != right.currency:
+         raise CurrencyMismatchError(left.currency, right.currency)
+     return Money(left.cents + right.cents, left.currency)
++
++
++def dollars_to_money(text: str) -> Money:
++    warnings.warn("use whole cents", DeprecationWarning, stacklevel=2)
++    dollars, _, cents = text.partition(".")
++    return Money(int(dollars) * 100 + int(cents or "0"), "USD")
+diff --git a/src/python/money/test_money.py b/src/python/money/test_money.py
+index 62a9838..e809d8b 100644
+--- a/src/python/money/test_money.py
++++ b/src/python/money/test_money.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from python.money import CurrencyMismatchError, Money, add_money
++from python.money import CurrencyMismatchError, Money, add_money, dollars_to_money
+ 
+ 
+ def test_adds_cents_of_one_currency() -> None:
+@@ -11,3 +11,9 @@ def test_refuses_to_mix_currencies() -> None:
+     with pytest.raises(CurrencyMismatchError) as refusal:
+         add_money(Money(1, "USD"), Money(1, "EUR"))
+     assert refusal.value.args == ("USD", "EUR")
++
++
++@pytest.mark.filterwarnings("ignore::DeprecationWarning")
++def test_reads_dollars_and_cents() -> None:
++    assert dollars_to_money("12.34") == Money(1234, "USD")
++    assert dollars_to_money("5") == Money(500, "USD")

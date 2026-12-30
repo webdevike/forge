@@ -1,0 +1,35 @@
+diff --git a/domains/orders/src/bin/invoice/main.rs b/domains/orders/src/bin/invoice/main.rs
+new file mode 100644
+index 0000000..96d6c0c
+--- /dev/null
++++ b/domains/orders/src/bin/invoice/main.rs
+@@ -0,0 +1,29 @@
++use money::{Currency, Money};
++use orders::{OrderLine, order_total};
++
++fn discount_percent(quantity: i64) -> i64 {
++    match quantity {
++        100.. => 20,
++        50.. => 10,
++        10.. => 5,
++        _ => 0,
++    }
++}
++
++fn main() {
++    let quantity = std::env::args()
++        .nth(1)
++        .and_then(|text| text.parse().ok())
++        .unwrap_or(1);
++    let line = OrderLine {
++        unit_price: Money {
++            cents: 250,
++            currency: Currency::Usd,
++        },
++        quantity,
++    };
++    if let Ok(total) = order_total(&[line], Currency::Usd) {
++        let discount = total.cents * discount_percent(quantity) / 100;
++        println!("{}", total.cents - discount);
++    }
++}

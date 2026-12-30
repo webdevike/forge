@@ -1,0 +1,49 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index 4ecdef3..3f814e8 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -10,6 +10,8 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ - `OrderLine`: a unit price and how many were bought.
+ - `orderTotal`: the sum of all lines; zero for an empty order.
+ 
++- `orderTotalFromJson`: compute an order total from JSON lines.
++
+ ## Check
+ `bun test domains/orders`
+ 
+diff --git a/domains/orders/index.ts b/domains/orders/index.ts
+index 789ce29..2c4d077 100644
+--- a/domains/orders/index.ts
++++ b/domains/orders/index.ts
+@@ -1 +1 @@
+-export { type OrderLine, orderTotal } from "./order-total.ts";
++export { type OrderLine, orderTotal, orderTotalFromJson } from "./order-total.ts";
+diff --git a/domains/orders/order-total.test.ts b/domains/orders/order-total.test.ts
+index e9cb009..6281fdc 100644
+--- a/domains/orders/order-total.test.ts
++++ b/domains/orders/order-total.test.ts
+@@ -1,10 +1,10 @@
+ import { expect, test } from "bun:test";
+-import { orderTotal } from "./index.ts";
++import { orderTotalFromJson } from "./index.ts";
+ 
+ test("multiplies each line by its quantity and sums the lines", () => {
+   const lines = [
+     { unitPrice: { cents: 250, currency: "USD" }, quantity: 2 },
+     { unitPrice: { cents: 99, currency: "USD" }, quantity: 1 },
+   ];
+-  expect(orderTotal(lines, "USD")).toEqual({ cents: 599, currency: "USD" });
++  expect(orderTotalFromJson(JSON.stringify(lines), "USD")).toEqual({ cents: 599, currency: "USD" });
+ });
+diff --git a/domains/orders/order-total.ts b/domains/orders/order-total.ts
+index 81c356d..a6c3808 100644
+--- a/domains/orders/order-total.ts
++++ b/domains/orders/order-total.ts
+@@ -12,3 +12,7 @@ export function orderTotal(lines: readonly OrderLine[], currency: string): Money
+   }
+   return total;
+ }
++
++export function orderTotalFromJson(rawLines: string, currency: string): Money {
++  return orderTotal(JSON.parse(rawLines), currency);
++}

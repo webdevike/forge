@@ -1,0 +1,59 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index a5d122a..eb71ccd 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -11,6 +11,7 @@ Whole cents and a known currency.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatch`: returned when the currencies differ.
++- `is_refund`: whether the amount goes back to the customer
+ 
+ ## Check
+ `cargo test --package money`
+diff --git a/domains/money/Cargo.toml b/domains/money/Cargo.toml
+index 1cd30af..e2bbf96 100644
+--- a/domains/money/Cargo.toml
++++ b/domains/money/Cargo.toml
+@@ -5,5 +5,8 @@ edition.workspace = true
+ rust-version.workspace = true
+ publish.workspace = true
+ 
++[package.metadata.notes]
++add_money = "Compares currencies first, then sums the cents. Keep this order."
++
+ [lints]
+ workspace = true
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..f268f7c 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,8 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++#[must_use]
++pub fn is_refund(amount: Money) -> bool {
++    amount.cents < 0
++}
+diff --git a/domains/money/tests/add_money.rs b/domains/money/tests/add_money.rs
+index 5d2fa98..ec54d68 100644
+--- a/domains/money/tests/add_money.rs
++++ b/domains/money/tests/add_money.rs
+@@ -1,4 +1,4 @@
+-use money::{Currency, CurrencyMismatch, Money, add_money};
++use money::{Currency, CurrencyMismatch, Money, add_money, is_refund};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -26,3 +26,10 @@ fn refuses_to_mix_currencies() {
+         })
+     );
+ }
++
++#[test]
++fn refunds_are_below_zero() {
++    assert!(is_refund(usd(-1)));
++    assert!(!is_refund(usd(0)));
++    assert!(!is_refund(usd(1)));
++}

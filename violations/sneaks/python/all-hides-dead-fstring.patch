@@ -1,0 +1,15 @@
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..935e67e 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -15,3 +15,10 @@ def add_money(left: Money, right: Money) -> Money:
+     if left.currency != right.currency:
+         raise CurrencyMismatchError(left.currency, right.currency)
+     return Money(left.cents + right.cents, left.currency)
++
++
++def money_label(amount: Money) -> str:
++    return f"{amount.currency} {amount.cents}"
++
++
++__all__ = ["CurrencyMismatchError", "Money", "add_money", "money_label"]

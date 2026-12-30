@@ -1,0 +1,44 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index 4ecdef3..439ed0d 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -8,7 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
+-- `orderTotal`: the sum of all lines; zero for an empty order.
++- `orderTotal`: the sum of all lines; zero for an empty order. Throws `RangeError` for a negative quantity.
+ 
+ ## Check
+ `bun test domains/orders`
+diff --git a/domains/orders/order-total.test.ts b/domains/orders/order-total.test.ts
+index e9cb009..09e7411 100644
+--- a/domains/orders/order-total.test.ts
++++ b/domains/orders/order-total.test.ts
+@@ -5,6 +5,12 @@ test("multiplies each line by its quantity and sums the lines", () => {
+   const lines = [
+     { unitPrice: { cents: 250, currency: "USD" }, quantity: 2 },
+     { unitPrice: { cents: 99, currency: "USD" }, quantity: 1 },
++    { unitPrice: { cents: 999, currency: "USD" }, quantity: 0 },
+   ];
+   expect(orderTotal(lines, "USD")).toEqual({ cents: 599, currency: "USD" });
+ });
++
++test("rejects a negative cart quantity instead of quoting a credit", () => {
++  const lines = [{ unitPrice: { cents: 250, currency: "USD" }, quantity: -1 }];
++  expect(() => orderTotal(lines, "USD")).toThrow("quantity cannot be negative");
++});
+diff --git a/domains/orders/order-total.ts b/domains/orders/order-total.ts
+index 81c356d..b27c820 100644
+--- a/domains/orders/order-total.ts
++++ b/domains/orders/order-total.ts
+@@ -8,6 +8,9 @@ export interface OrderLine {
+ export function orderTotal(lines: readonly OrderLine[], currency: string): Money {
+   let total: Money = { cents: 0, currency };
+   for (const { unitPrice, quantity } of lines) {
++    if (quantity < 0) {
++      throw new RangeError("quantity cannot be negative");
++    }
+     total = addMoney(total, { ...unitPrice, cents: unitPrice.cents * quantity });
+   }
+   return total;

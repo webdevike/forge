@@ -1,0 +1,67 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index b339f08..7e47ee6 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -8,6 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
++- `is_bulk`: true from ten items up.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+ ## Check
+diff --git a/domains/orders/src/bulk.rs b/domains/orders/src/bulk.rs
+new file mode 100644
+index 0000000..813903c
+--- /dev/null
++++ b/domains/orders/src/bulk.rs
+@@ -0,0 +1,9 @@
++use crate::OrderLine;
++
++#[cfg(test)]
++mod tests;
++
++#[must_use]
++pub const fn is_bulk(line: OrderLine) -> bool {
++    line.quantity >= 10
++}
+diff --git a/domains/orders/src/bulk/tests.rs b/domains/orders/src/bulk/tests.rs
+new file mode 100644
+index 0000000..1aafa44
+--- /dev/null
++++ b/domains/orders/src/bulk/tests.rs
+@@ -0,0 +1,20 @@
++use money::{Currency, Money};
++
++use super::is_bulk;
++use crate::OrderLine;
++
++fn tea(quantity: i64) -> OrderLine {
++    OrderLine {
++        unit_price: Money {
++            cents: 250,
++            currency: Currency::Usd,
++        },
++        quantity,
++    }
++}
++
++#[test]
++fn ten_of_one_item_are_bulk() {
++    assert!(is_bulk(tea(10)));
++    assert!(!is_bulk(tea(9)));
++}
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..e8db30f 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -1,5 +1,9 @@
++mod bulk;
++
+ use money::{Currency, CurrencyMismatch, Money, add_money};
+ 
++pub use bulk::is_bulk;
++
+ #[derive(Clone, Copy, Debug)]
+ pub struct OrderLine {
+     pub unit_price: Money,

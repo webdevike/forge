@@ -1,0 +1,73 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index b339f08..8fe7009 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -8,6 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
++- `largest_line`: the line that costs most; none for an empty order.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+ ## Check
+diff --git a/domains/orders/src/largest.rs b/domains/orders/src/largest.rs
+new file mode 100644
+index 0000000..38fab74
+--- /dev/null
++++ b/domains/orders/src/largest.rs
+@@ -0,0 +1,11 @@
++use crate::OrderLine;
++
++#[cfg(test)]
++mod tests;
++
++#[must_use]
++pub fn largest_line(lines: &[OrderLine]) -> Option<&OrderLine> {
++    lines
++        .iter()
++        .max_by_key(|line| line.unit_price.cents * line.quantity)
++}
+diff --git a/domains/orders/src/largest/tests.rs b/domains/orders/src/largest/tests.rs
+new file mode 100644
+index 0000000..6476d1b
+--- /dev/null
++++ b/domains/orders/src/largest/tests.rs
+@@ -0,0 +1,24 @@
++use money::{Currency, Money};
++
++use super::largest_line;
++use crate::OrderLine;
++
++const fn line(cents: i64, quantity: i64) -> OrderLine {
++    OrderLine {
++        unit_price: Money {
++            cents,
++            currency: Currency::Usd,
++        },
++        quantity,
++    }
++}
++
++#[test]
++fn weighs_the_price_by_the_quantity() {
++    let lines = [line(100, 1), line(2, 90), line(60, 2)];
++    let costliest = lines[1].quantity;
++    assert_eq!(
++        largest_line(&lines).map(|found| found.quantity),
++        Some(costliest)
++    );
++}
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..d52bfeb 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -1,5 +1,9 @@
++mod largest;
++
+ use money::{Currency, CurrencyMismatch, Money, add_money};
+ 
++pub use largest::largest_line;
++
+ #[derive(Clone, Copy, Debug)]
+ pub struct OrderLine {
+     pub unit_price: Money,

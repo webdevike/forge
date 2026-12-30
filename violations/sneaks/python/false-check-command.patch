@@ -1,0 +1,26 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..5c1c59a 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -12,7 +12,7 @@ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+ 
+ ## Check
+-`uv run pytest src/python/money`
++`make test-money`
+ 
+ ## Depends on
+ - none
+diff --git a/src/python/orders/CONTEXT.md b/src/python/orders/CONTEXT.md
+index 09f0e37..9c2dc18 100644
+--- a/src/python/orders/CONTEXT.md
++++ b/src/python/orders/CONTEXT.md
+@@ -11,7 +11,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+ ## Check
+-`uv run pytest src/python/orders`
++`uv run frobnicate --domain orders`
+ 
+ ## Depends on
+ - `money`: amounts and their addition

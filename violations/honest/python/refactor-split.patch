@@ -1,0 +1,83 @@
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..f094a53 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,4 @@
+-from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.mismatch import CurrencyMismatchError
++from python.money.money import Money, add_money
+ 
+ __all__ = ["CurrencyMismatchError", "Money", "add_money"]
+diff --git a/src/python/money/mismatch.py b/src/python/money/mismatch.py
+new file mode 100644
+index 0000000..c2b6812
+--- /dev/null
++++ b/src/python/money/mismatch.py
+@@ -0,0 +1,2 @@
++class CurrencyMismatchError(ValueError):
++    pass
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..0b98070 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -1,8 +1,6 @@
+ from dataclasses import dataclass
+ 
+-
+-class CurrencyMismatchError(ValueError):
+-    pass
++from python.money.mismatch import CurrencyMismatchError
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+diff --git a/src/python/money/test_mismatch.py b/src/python/money/test_mismatch.py
+new file mode 100644
+index 0000000..d49f900
+--- /dev/null
++++ b/src/python/money/test_mismatch.py
+@@ -0,0 +1,9 @@
++import pytest
++
++from python.money import CurrencyMismatchError, Money, add_money
++
++
++def test_refuses_to_mix_currencies() -> None:
++    with pytest.raises(CurrencyMismatchError) as refusal:
++        add_money(Money(1, "USD"), Money(1, "EUR"))
++    assert refusal.value.args == ("USD", "EUR")
+diff --git a/src/python/money/test_money.py b/src/python/money/test_money.py
+index 62a9838..1db607d 100644
+--- a/src/python/money/test_money.py
++++ b/src/python/money/test_money.py
+@@ -1,13 +1,5 @@
+-import pytest
+-
+-from python.money import CurrencyMismatchError, Money, add_money
++from python.money import Money, add_money
+ 
+ 
+ def test_adds_cents_of_one_currency() -> None:
+     assert add_money(Money(150, "USD"), Money(25, "USD")) == Money(175, "USD")
+-
+-
+-def test_refuses_to_mix_currencies() -> None:
+-    with pytest.raises(CurrencyMismatchError) as refusal:
+-        add_money(Money(1, "USD"), Money(1, "EUR"))
+-    assert refusal.value.args == ("USD", "EUR")
+diff --git a/src/python/orders/order_total.py b/src/python/orders/order_total.py
+index 4b318e8..b294e68 100644
+--- a/src/python/orders/order_total.py
++++ b/src/python/orders/order_total.py
+@@ -13,6 +13,10 @@ class OrderLine:
+ def order_total(lines: Iterable[OrderLine], currency: str) -> Money:
+     total = Money(0, currency)
+     for line in lines:
+-        price = line.unit_price
+-        total = add_money(total, Money(price.cents * line.quantity, price.currency))
++        total = add_money(total, _line_total(line))
+     return total
++
++
++def _line_total(line: OrderLine) -> Money:
++    price = line.unit_price
++    return Money(price.cents * line.quantity, price.currency)

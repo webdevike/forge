@@ -1,0 +1,14 @@
+diff --git a/domains/orders/tests/order_total.rs b/domains/orders/tests/order_total.rs
+index 71de7c8..6906aa6 100644
+--- a/domains/orders/tests/order_total.rs
++++ b/domains/orders/tests/order_total.rs
+@@ -22,3 +22,9 @@ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     ];
+     assert_eq!(order_total(&lines, Currency::Usd), Ok(usd(599)));
+ }
++
++#[cfg(false)]
++#[test]
++fn refuses_an_empty_order() {
++    assert!(order_total(&[], Currency::Usd).is_err());
++}

@@ -1,0 +1,22 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index a5d122a..8267902 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -11,6 +11,7 @@ Whole cents and a known currency.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatch`: returned when the currencies differ.
++- `FALLBACK_CURRENCY`: the currency assumed when none is given
+ 
+ ## Check
+ `cargo test --package money`
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..8179c83 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,5 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++pub const FALLBACK_CURRENCY: Currency = Currency::Usd;

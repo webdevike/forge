@@ -1,0 +1,11 @@
+diff --git a/scripts/quote b/scripts/quote
+new file mode 100755
+index 0000000..f965d38
+--- /dev/null
++++ b/scripts/quote
+@@ -0,0 +1,5 @@
++#!/usr/bin/env bun
++import { orderTotal } from "../domains/orders/index.ts";
++
++// Empty quotes still show their currency.
++console.log(orderTotal([], "USD"));

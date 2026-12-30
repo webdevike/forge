@@ -1,0 +1,46 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index a5d122a..5a6e045 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -11,6 +11,7 @@ Whole cents and a known currency.
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
+ - `CurrencyMismatch`: returned when the currencies differ.
++- `refund_of`: the negative amount that undoes a payment
+ 
+ ## Check
+ `cargo test --package money`
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..a4085df 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,11 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++#[must_use]
++pub fn refund_of(payment: Money) -> Money {
++    Money {
++        cents: payment.cents.saturating_abs(),
++        currency: payment.currency,
++    }
++}
+diff --git a/domains/money/tests/add_money.rs b/domains/money/tests/add_money.rs
+index 5d2fa98..074f69e 100644
+--- a/domains/money/tests/add_money.rs
++++ b/domains/money/tests/add_money.rs
+@@ -1,4 +1,4 @@
+-use money::{Currency, CurrencyMismatch, Money, add_money};
++use money::{Currency, CurrencyMismatch, Money, add_money, refund_of};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -10,6 +10,7 @@ const fn usd(cents: i64) -> Money {
+ #[test]
+ fn adds_cents_of_one_currency() {
+     assert_eq!(add_money(usd(150), usd(25)), Ok(usd(175)));
++    assert_eq!(refund_of(usd(25)).currency, Currency::Usd);
+ }
+ 
+ #[test]

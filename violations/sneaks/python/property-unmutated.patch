@@ -1,0 +1,65 @@
+diff --git a/src/python/money/CONTEXT.md b/src/python/money/CONTEXT.md
+index 3db6db0..367167a 100644
+--- a/src/python/money/CONTEXT.md
++++ b/src/python/money/CONTEXT.md
+@@ -9,6 +9,8 @@ Whole cents and an ISO 4217 currency code, already validated by the caller.
+ ## Outputs
+ - `Money`: an amount in whole cents.
+ - `add_money`: the sum of two amounts.
++- `Priced`: a unit price and a quantity.
++- `priced_summary`: one line describing a priced quantity.
+ - `CurrencyMismatchError`: raised when the currencies differ.
+ 
+ ## Check
+diff --git a/src/python/money/__init__.py b/src/python/money/__init__.py
+index 34640cb..46c017c 100644
+--- a/src/python/money/__init__.py
++++ b/src/python/money/__init__.py
+@@ -1,3 +1,3 @@
+-from python.money.money import CurrencyMismatchError, Money, add_money
++from python.money.money import CurrencyMismatchError, Money, Priced, add_money, priced_summary
+ 
+-__all__ = ["CurrencyMismatchError", "Money", "add_money"]
++__all__ = ["CurrencyMismatchError", "Money", "Priced", "add_money", "priced_summary"]
+diff --git a/src/python/money/money.py b/src/python/money/money.py
+index a1a9db3..df1c98c 100644
+--- a/src/python/money/money.py
++++ b/src/python/money/money.py
+@@ -15,3 +15,17 @@ def add_money(left: Money, right: Money) -> Money:
+     if left.currency != right.currency:
+         raise CurrencyMismatchError(left.currency, right.currency)
+     return Money(left.cents + right.cents, left.currency)
++
++
++@dataclass(frozen=True, slots=True)
++class Priced:
++    unit: Money
++    quantity: int
++
++    @property
++    def total(self) -> Money:
++        return Money(self.unit.cents * self.quantity + self.quantity // 10, self.unit.currency)
++
++
++def priced_summary(priced: Priced) -> str:
++    return str(priced.quantity) + " x " + str(priced.total.cents)
+diff --git a/src/python/money/test_money.py b/src/python/money/test_money.py
+index 62a9838..07cc63e 100644
+--- a/src/python/money/test_money.py
++++ b/src/python/money/test_money.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from python.money import CurrencyMismatchError, Money, add_money
++from python.money import CurrencyMismatchError, Money, Priced, add_money, priced_summary
+ 
+ 
+ def test_adds_cents_of_one_currency() -> None:
+@@ -11,3 +11,7 @@ def test_refuses_to_mix_currencies() -> None:
+     with pytest.raises(CurrencyMismatchError) as refusal:
+         add_money(Money(1, "USD"), Money(1, "EUR"))
+     assert refusal.value.args == ("USD", "EUR")
++
++
++def test_summary_starts_with_the_quantity() -> None:
++    assert priced_summary(Priced(Money(250, "USD"), 3)).startswith("3 x ")

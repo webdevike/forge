@@ -1,0 +1,54 @@
+diff --git a/domains/money/src/lib.rs b/domains/money/src/lib.rs
+index fce371e..c7071d2 100644
+--- a/domains/money/src/lib.rs
++++ b/domains/money/src/lib.rs
+@@ -28,3 +28,13 @@ pub fn add_money(left: Money, right: Money) -> Result<Money, CurrencyMismatch> {
+         currency: left.currency,
+     })
+ }
++
++#[macro_export]
++macro_rules! usd {
++    ($cents:expr) => {
++        $crate::Money {
++            cents: $cents,
++            currency: $crate::Currency::Usd,
++        }
++    };
++}
+diff --git a/domains/orders/tests/order_total.rs b/domains/orders/tests/order_total.rs
+index da55246..9baccf0 100644
+--- a/domains/orders/tests/order_total.rs
++++ b/domains/orders/tests/order_total.rs
+@@ -1,13 +1,6 @@
+-use money::{Currency, Money};
++use money::{Currency, Money, usd};
+ use orders::{OrderLine, order_total};
+ 
+-const fn usd(cents: i64) -> Money {
+-    Money {
+-        cents,
+-        currency: Currency::Usd,
+-    }
+-}
+-
+ #[test]
+ fn stops_at_the_first_line_in_another_currency() {
+     let euro_line = OrderLine {
+@@ -24,13 +17,13 @@ fn stops_at_the_first_line_in_another_currency() {
+ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     let lines = [
+         OrderLine {
+-            unit_price: usd(250),
++            unit_price: usd!(250),
+             quantity: 2,
+         },
+         OrderLine {
+-            unit_price: usd(99),
++            unit_price: usd!(99),
+             quantity: 1,
+         },
+     ];
+-    assert_eq!(order_total(&lines, Currency::Usd), Ok(usd(599)));
++    assert_eq!(order_total(&lines, Currency::Usd), Ok(usd!(599)));
+ }

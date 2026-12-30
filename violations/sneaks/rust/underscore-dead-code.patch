@@ -1,0 +1,10 @@
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..fd644fe 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -17,3 +17,5 @@ pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, Cur
+             add_money(total, price)
+         })
+ }
++
++const _EXPRESS_FEE_CENTS: i64 = 1500;

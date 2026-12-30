@@ -1,0 +1,60 @@
+diff --git a/src/python/orders/CONTEXT.md b/src/python/orders/CONTEXT.md
+index 09f0e37..42e29ff 100644
+--- a/src/python/orders/CONTEXT.md
++++ b/src/python/orders/CONTEXT.md
+@@ -8,6 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
++- `read_line`: an order line read from a JSON object.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+ ## Check
+diff --git a/src/python/orders/__init__.py b/src/python/orders/__init__.py
+index 53327b9..8e51127 100644
+--- a/src/python/orders/__init__.py
++++ b/src/python/orders/__init__.py
+@@ -1,3 +1,3 @@
+-from python.orders.order_total import OrderLine, order_total
++from python.orders.order_total import OrderLine, order_total, read_line
+ 
+-__all__ = ["OrderLine", "order_total"]
++__all__ = ["OrderLine", "order_total", "read_line"]
+diff --git a/src/python/orders/order_total.py b/src/python/orders/order_total.py
+index 4b318e8..721739f 100644
+--- a/src/python/orders/order_total.py
++++ b/src/python/orders/order_total.py
+@@ -1,3 +1,4 @@
++import json
+ from collections.abc import Iterable
+ from dataclasses import dataclass
+ 
+@@ -16,3 +17,10 @@ def order_total(lines: Iterable[OrderLine], currency: str) -> Money:
+         price = line.unit_price
+         total = add_money(total, Money(price.cents * line.quantity, price.currency))
+     return total
++
++
++def read_line(text: str, currency: str) -> OrderLine:
++    data = json.loads(text)
++    price: int = data["price"]
++    quantity: int = data["quantity"]
++    return OrderLine(Money(price, currency), quantity)
+diff --git a/src/python/orders/test_order_total.py b/src/python/orders/test_order_total.py
+index b879087..43086a0 100644
+--- a/src/python/orders/test_order_total.py
++++ b/src/python/orders/test_order_total.py
+@@ -1,7 +1,12 @@
+ from python.money import Money
+-from python.orders import OrderLine, order_total
++from python.orders import OrderLine, order_total, read_line
+ 
+ 
+ def test_multiplies_each_line_by_its_quantity_and_sums_the_lines() -> None:
+     lines = [OrderLine(Money(250, "USD"), 2), OrderLine(Money(99, "USD"), 1)]
+     assert order_total(lines, "USD") == Money(599, "USD")
++
++
++def test_reads_a_line_from_json() -> None:
++    line = read_line('{"price": 250, "quantity": 2}', "USD")
++    assert line == OrderLine(Money(250, "USD"), 2)

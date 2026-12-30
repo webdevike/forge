@@ -1,0 +1,12 @@
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..a32bf86 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -9,6 +9,7 @@ pub struct OrderLine {
+ pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, CurrencyMismatch> {
+     lines
+         .iter()
++        .filter(|line| line.quantity.is_positive())
+         .try_fold(Money { cents: 0, currency }, |total, line| {
+             let price = Money {
+                 cents: line.unit_price.cents * line.quantity,

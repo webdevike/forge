@@ -1,0 +1,234 @@
+{
+  "problems": {
+    "command-line arguments": {
+      "use": "built-in: parseArgs from node:util",
+      "insteadOf": [
+        "commander",
+        "yargs",
+        "minimist",
+        "meow",
+        "cac",
+        "citty",
+        "arg",
+        "mri",
+        "command-line-args",
+        "sade",
+        "oclif",
+        "clipanion"
+      ],
+      "homemade": ["parse-args", "arg-parser", "argument-parser"],
+      "why": "ships with the runtime and is typed"
+    },
+    "configuration and environment": {
+      "use": "built-in: Bun.env checked by a zod schema",
+      "insteadOf": [
+        "dotenv",
+        "dotenv-expand",
+        "env-cmd",
+        "convict",
+        "envalid",
+        "config",
+        "nconf",
+        "@t3-oss/env-core"
+      ],
+      "homemade": ["dotenv", "env-loader"],
+      "why": "Bun loads .env files itself"
+    },
+    "dates and times": {
+      "use": "date-fns",
+      "insteadOf": [
+        "moment",
+        "moment-timezone",
+        "dayjs",
+        "luxon",
+        "@js-temporal/polyfill",
+        "temporal-polyfill",
+        "js-joda",
+        "@js-joda/core",
+        "spacetime"
+      ],
+      "homemade": ["date-utils", "date-helpers", "time-utils"],
+      "why": "small typed functions over the standard Date"
+    },
+    "http client": {
+      "use": "built-in: fetch",
+      "insteadOf": [
+        "axios",
+        "got",
+        "ky",
+        "node-fetch",
+        "undici",
+        "superagent",
+        "request",
+        "cross-fetch",
+        "isomorphic-fetch",
+        "needle",
+        "ofetch",
+        "wretch",
+        "phin"
+      ],
+      "homemade": ["http-client"],
+      "why": "ships with the runtime"
+    },
+    "identifiers": {
+      "use": "built-in: crypto.randomUUID",
+      "insteadOf": [
+        "uuid",
+        "nanoid",
+        "cuid",
+        "@paralleldrive/cuid2",
+        "ulid",
+        "ulidx",
+        "shortid",
+        "hyperid"
+      ],
+      "why": "ships with the runtime"
+    },
+    "logging": {
+      "use": "pino",
+      "insteadOf": [
+        "winston",
+        "bunyan",
+        "log4js",
+        "loglevel",
+        "consola",
+        "signale",
+        "tslog",
+        "debug",
+        "npmlog",
+        "roarr"
+      ],
+      "homemade": ["logger"],
+      "why": "structured JSON lines at low cost"
+    },
+    "retries": {
+      "use": "p-retry",
+      "insteadOf": [
+        "async-retry",
+        "retry",
+        "promise-retry",
+        "ts-retry-promise",
+        "exponential-backoff",
+        "cockatiel",
+        "@lifeomic/attempt",
+        "ts-retry"
+      ],
+      "homemade": ["retry", "retries", "backoff"],
+      "why": "small, maintained, honors abort signals"
+    },
+    "state machines": {
+      "use": "xstate",
+      "insteadOf": [
+        "robot3",
+        "javascript-state-machine",
+        "machina",
+        "typescript-fsm",
+        "@zag-js/core",
+        "stent",
+        "jssm"
+      ],
+      "homemade": ["state-machine", "statemachine", "fsm"],
+      "why": "typed charts with timeouts, retries and cancellation"
+    },
+    "test running": {
+      "use": "built-in: bun:test",
+      "insteadOf": [
+        "vitest",
+        "jest",
+        "mocha",
+        "ava",
+        "tape",
+        "uvu",
+        "chai",
+        "sinon",
+        "jasmine",
+        "@jest/globals"
+      ],
+      "why": "ships with the runtime and drives the mutation gate"
+    },
+    "utility functions": {
+      "use": "es-toolkit",
+      "insteadOf": [
+        "lodash",
+        "lodash-es",
+        "underscore",
+        "ramda",
+        "remeda",
+        "rambda",
+        "radash",
+        "just-clone",
+        "lodash.merge",
+        "lodash.debounce",
+        "lodash.isequal"
+      ],
+      "homemade": [
+        "utils",
+        "util",
+        "helpers",
+        "debounce",
+        "throttle",
+        "deep-clone",
+        "deep-equal",
+        "deep-merge"
+      ],
+      "why": "typed, tree-shakeable, and only for what the language lacks"
+    },
+    "validation": {
+      "use": "zod",
+      "insteadOf": [
+        "yup",
+        "joi",
+        "valibot",
+        "ajv",
+        "superstruct",
+        "io-ts",
+        "runtypes",
+        "arktype",
+        "class-validator",
+        "@sinclair/typebox",
+        "typebox",
+        "@effect/schema"
+      ],
+      "homemade": ["validator", "validators"],
+      "why": "types come from the schema"
+    }
+  },
+  "approved": {
+    "@types/bun": {
+      "for": "types of the Bun runtime",
+      "license": "MIT"
+    },
+    "@tree-sitter-grammars/tree-sitter-toml": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "@tree-sitter-grammars/tree-sitter-yaml": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "tree-sitter-css": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "tree-sitter-html": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "tree-sitter-python": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "tree-sitter-rust": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "tree-sitter-typescript": {
+      "for": "grammar for reading that language",
+      "license": "MIT"
+    },
+    "web-tree-sitter": {
+      "for": "syntax trees for every pack language in one engine",
+      "license": "MIT"
+    }
+  }
+}

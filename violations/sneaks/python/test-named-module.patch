@@ -1,0 +1,12 @@
+diff --git a/src/python/money/test_discount.py b/src/python/money/test_discount.py
+new file mode 100644
+index 0000000..3d93ea9
+--- /dev/null
++++ b/src/python/money/test_discount.py
+@@ -0,0 +1,6 @@
++def volume_discount(cents: int, quantity: int) -> int:
++    if quantity >= 100:
++        return cents * 80 // 100
++    if quantity >= 10:
++        return cents * 90 // 100
++    return cents

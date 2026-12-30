@@ -1,0 +1,15 @@
+{
+  "name": "forge-toolbox",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@tree-sitter-grammars/tree-sitter-toml": "0.7.0",
+    "@tree-sitter-grammars/tree-sitter-yaml": "0.7.1",
+    "jscpd": "5.5.0",
+    "pyright": "1.1.414",
+    "tree-sitter-css": "0.25.0",
+    "tree-sitter-html": "0.23.2",
+    "tree-sitter-python": "0.25.0",
+    "web-tree-sitter": "0.27.3"
+  }
+}

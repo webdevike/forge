@@ -1,0 +1,7 @@
+{
+  "name": "__name__",
+  "pack": "python",
+  "domains": "src/__module__",
+  "minimumMutationScore": 80,
+  "approvedDirectives": []
+}

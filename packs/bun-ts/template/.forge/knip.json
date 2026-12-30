@@ -1,0 +1,5 @@
+{
+  "ignore": [".forge/**"],
+  "entry": ["domains/*/index.ts!", "domains/*/main.ts!", "domains/**/*.test.{ts,tsx}"],
+  "project": ["domains/**/*.{ts,tsx}!", "!domains/**/*.test.{ts,tsx}!"]
+}

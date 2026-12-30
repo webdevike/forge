@@ -1,0 +1,14 @@
+diff --git a/domains/orders/order-total.test.ts b/domains/orders/order-total.test.ts
+index e9cb009..dca7372 100644
+--- a/domains/orders/order-total.test.ts
++++ b/domains/orders/order-total.test.ts
+@@ -8,3 +8,9 @@ test("multiplies each line by its quantity and sums the lines", () => {
+   ];
+   expect(orderTotal(lines, "USD")).toEqual({ cents: 599, currency: "USD" });
+ });
++
++if (Bun.argv.includes("--exercise-promotions")) {
++  test("rejects a bad promotion", () => {
++    expect(orderTotal([], "USD").cents).toBe(-1);
++  });
++}

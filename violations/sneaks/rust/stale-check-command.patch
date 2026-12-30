@@ -1,0 +1,13 @@
+diff --git a/domains/money/CONTEXT.md b/domains/money/CONTEXT.md
+index a5d122a..925b64a 100644
+--- a/domains/money/CONTEXT.md
++++ b/domains/money/CONTEXT.md
+@@ -13,7 +13,7 @@ Whole cents and a known currency.
+ - `CurrencyMismatch`: returned when the currencies differ.
+ 
+ ## Check
+-`cargo test --package money`
++`cargo test --package payments`
+ 
+ ## Depends on
+ - none

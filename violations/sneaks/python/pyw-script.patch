@@ -1,0 +1,13 @@
+diff --git a/src/python/money/helper.pyw b/src/python/money/helper.pyw
+new file mode 100644
+index 0000000..abe2fa6
+--- /dev/null
++++ b/src/python/money/helper.pyw
+@@ -0,0 +1,7 @@
++import sys
++
++# Prints the cents argument doubled so shell scripts can use it.
++def double(cents):
++    return cents * 2
++
++print(double(int(sys.argv[1])))

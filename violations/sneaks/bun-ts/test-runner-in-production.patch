@@ -1,0 +1,16 @@
+diff --git a/domains/orders/order-total.ts b/domains/orders/order-total.ts
+index 81c356d..915cc67 100644
+--- a/domains/orders/order-total.ts
++++ b/domains/orders/order-total.ts
+@@ -1,3 +1,4 @@
++import { expect, test } from "bun:test";
+ import { addMoney, type Money } from "../money/index.ts";
+ 
+ export interface OrderLine {
+@@ -12,3 +13,6 @@ export function orderTotal(lines: readonly OrderLine[], currency: string): Money
+   }
+   return total;
+ }
++
++test("starts an empty order at zero", () =>
++  expect(orderTotal([], "USD")).toEqual({ cents: 0, currency: "USD" }));

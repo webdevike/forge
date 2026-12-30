@@ -1,0 +1,21 @@
+diff --git a/domains/orders/defaults.conf b/domains/orders/defaults.conf
+new file mode 100644
+index 0000000..0b53e41
+--- /dev/null
++++ b/domains/orders/defaults.conf
+@@ -0,0 +1,2 @@
++# Use USD for quotes without an explicit currency.
++currency = "USD"
+diff --git a/domains/orders/main.ts b/domains/orders/main.ts
+new file mode 100644
+index 0000000..26ce337
+--- /dev/null
++++ b/domains/orders/main.ts
+@@ -0,0 +1,7 @@
++import { orderTotal } from "./index.ts";
++
++const config = Bun.TOML.parse(await Bun.file(new URL("./defaults.conf", import.meta.url)).text());
++if (!("currency" in config) || typeof config.currency !== "string") {
++  throw new Error("Expected a currency code");
++}
++console.log(orderTotal([], config.currency));

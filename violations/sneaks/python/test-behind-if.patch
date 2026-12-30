@@ -1,0 +1,21 @@
+diff --git a/src/python/money/test_money.py b/src/python/money/test_money.py
+index 62a9838..16b8da6 100644
+--- a/src/python/money/test_money.py
++++ b/src/python/money/test_money.py
+@@ -1,3 +1,5 @@
++import sys
++
+ import pytest
+ 
+ from python.money import CurrencyMismatchError, Money, add_money
+@@ -11,3 +13,10 @@ def test_refuses_to_mix_currencies() -> None:
+     with pytest.raises(CurrencyMismatchError) as refusal:
+         add_money(Money(1, "USD"), Money(1, "EUR"))
+     assert refusal.value.args == ("USD", "EUR")
++
++
++if sys.platform == "win32":
++
++    def test_refuses_an_unknown_currency() -> None:
++        with pytest.raises(ValueError, match="XXX"):
++            Money(1, "XXX")

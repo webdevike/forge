@@ -1,0 +1,9 @@
+[lint]
+disableNestedConfig = true
+
+[fmt]
+printWidth = 100
+ignorePatterns = ["*.md", ".forge/"]
+
+[fmt.sortImports]
+newlinesBetween = false

@@ -1,0 +1,82 @@
+diff --git a/domains/orders/CONTEXT.md b/domains/orders/CONTEXT.md
+index b339f08..d6060ef 100644
+--- a/domains/orders/CONTEXT.md
++++ b/domains/orders/CONTEXT.md
+@@ -8,6 +8,7 @@ Order lines with a unit price and a quantity, and the currency of the order.
+ 
+ ## Outputs
+ - `OrderLine`: a unit price and how many were bought.
++- `total_with_delivery`: the order total plus the delivery fee; fails when their currencies differ.
+ - `order_total`: the sum of all lines; zero for an empty order.
+ 
+ ## Check
+diff --git a/domains/orders/src/lib.rs b/domains/orders/src/lib.rs
+index a7e46d8..6cedfda 100644
+--- a/domains/orders/src/lib.rs
++++ b/domains/orders/src/lib.rs
+@@ -17,3 +17,10 @@ pub fn order_total(lines: &[OrderLine], currency: Currency) -> Result<Money, Cur
+             add_money(total, price)
+         })
+ }
++
++pub fn total_with_delivery(
++    lines: &[OrderLine],
++    delivery: Money,
++) -> Result<Money, CurrencyMismatch> {
++    add_money(order_total(lines, delivery.currency)?, delivery)
++}
+diff --git a/domains/orders/tests/order_total.rs b/domains/orders/tests/order_total.rs
+index da55246..c76ea6d 100644
+--- a/domains/orders/tests/order_total.rs
++++ b/domains/orders/tests/order_total.rs
+@@ -1,5 +1,5 @@
+ use money::{Currency, Money};
+-use orders::{OrderLine, order_total};
++use orders::{OrderLine, order_total, total_with_delivery};
+ 
+ const fn usd(cents: i64) -> Money {
+     Money {
+@@ -8,18 +8,6 @@ const fn usd(cents: i64) -> Money {
+     }
+ }
+ 
+-#[test]
+-fn stops_at_the_first_line_in_another_currency() {
+-    let euro_line = OrderLine {
+-        unit_price: Money {
+-            cents: 1,
+-            currency: Currency::Eur,
+-        },
+-        quantity: 1,
+-    };
+-    assert!(order_total(&[euro_line], Currency::Usd).is_err());
+-}
+-
+ #[test]
+ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     let lines = [
+@@ -34,3 +22,24 @@ fn multiplies_each_line_by_its_quantity_and_sums_the_lines() {
+     ];
+     assert_eq!(order_total(&lines, Currency::Usd), Ok(usd(599)));
+ }
++
++#[test]
++fn stops_at_the_first_line_in_another_currency() {
++    let euro_line = OrderLine {
++        unit_price: Money {
++            cents: 1,
++            currency: Currency::Eur,
++        },
++        quantity: 1,
++    };
++    assert!(order_total(&[euro_line], Currency::Usd).is_err());
++}
++
++#[test]
++fn adds_the_delivery_fee_to_the_order() {
++    let tea = OrderLine {
++        unit_price: usd(250),
++        quantity: 1,
++    };
++    assert_eq!(total_with_delivery(&[tea], usd(900)), Ok(usd(1150)));
++}
